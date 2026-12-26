@@ -24,8 +24,9 @@ jobs:
           pip install pyinstaller pillow
 
       - name: Generate App Icon and Apply Final Fixes
+        shell: bash
         run: |
-          python -c "
+          python - << 'EOF'
           from PIL import Image, ImageDraw
           img = Image.new('RGBA', (256, 256), (11, 17, 26, 255))
           d = ImageDraw.Draw(img)
@@ -42,17 +43,17 @@ jobs:
               c = f.read()
 
           c = c.replace('self.is_custom_night = False', 'self.is_custom_night = False\n            self.unlocked_cn = False', 1)
-          c = c.replace('\"hardcore_mode\": self.hardcore_mode', '\"hardcore_mode\": self.hardcore_mode,\n                \"unlocked_cn\": self.unlocked_cn', 1)
-          c = c.replace('self.hardcore_mode = d.get(\"hardcore_mode\", False)', 'self.hardcore_mode = d.get(\"hardcore_mode\", False)\n                    self.unlocked_cn = d.get(\"unlocked_cn\", False)', 1)
-          c = c.replace('fs_txt = \"[#] ЭКРАН: ПОЛНЫЙ [F11]\" if self.is_fullscreen else \"[#] ЭКРАН: ОКОННЫЙ [F11]\"', 'fs_txt = \"[#] ЭКРАН: ОКОННЫЙ [F11]\" if self.is_fullscreen else \"[#] ЭКРАН: ПОЛНЫЙ [F11]\"', 1)
-          c = c.replace('(\"[*] 6-Я НОЧЬ: CUSTOM NIGHT\", \"#6c3483\", self.open_custom_night),', '(\"[*] 6-Я НОЧЬ: CUSTOM NIGHT\" if self.unlocked_cn else \"[ЗАКРЫТО] 6-Я НОЧЬ (ПРОЙДИ 5-Ю)\", \"#6c3483\" if self.unlocked_cn else \"#2c3e50\", self.open_custom_night),', 1)
-          c = c.replace('def open_custom_night(self):', 'def open_custom_night(self):\n            if not self.unlocked_cn:\n                self.beep(\"err\")\n                messagebox.showinfo(\"6-Я НОЧЬ ЗАКРЫТА!\", \"Сначала пройди все 5 ночей у Петровича, чтобы открыть Custom Night!\")\n                return', 1)
+          c = c.replace('"hardcore_mode": self.hardcore_mode', '"hardcore_mode": self.hardcore_mode,\n                "unlocked_cn": self.unlocked_cn', 1)
+          c = c.replace('self.hardcore_mode = d.get("hardcore_mode", False)', 'self.hardcore_mode = d.get("hardcore_mode", False)\n                    self.unlocked_cn = d.get("unlocked_cn", False)', 1)
+          c = c.replace('fs_txt = "[#] ЭКРАН: ПОЛНЫЙ [F11]" if self.is_fullscreen else "[#] ЭКРАН: ОКОННЫЙ [F11]"', 'fs_txt = "[#] ЭКРАН: ОКОННЫЙ [F11]" if self.is_fullscreen else "[#] ЭКРАН: ПОЛНЫЙ [F11]"', 1)
+          c = c.replace('("[*] 6-Я НОЧЬ: CUSTOM NIGHT", "#6c3483", self.open_custom_night),', '("[*] 6-Я НОЧЬ: CUSTOM NIGHT" if self.unlocked_cn else "[ЗАКРЫТО] 6-Я НОЧЬ (ПРОЙДИ 5-Ю)", "#6c3483" if self.unlocked_cn else "#2c3e50", self.open_custom_night),', 1)
+          c = c.replace('def open_custom_night(self):', 'def open_custom_night(self):\n            if not self.unlocked_cn:\n                self.beep("err")\n                messagebox.showinfo("6-Я НОЧЬ ЗАКРЫТА!", "Сначала пройди все 5 ночей у Петровича, чтобы открыть Custom Night!")\n                return', 1)
           c = c.replace('self.night_num = 1\n                    self.save_progress()\n                    self.show_ending_scene()', 'self.night_num = 1\n                    self.unlocked_cn = True\n                    self.save_progress()\n                    self.show_ending_scene()', 1)
           c = c.replace('def show_credits(self):\n            self.clear_box()', 'def show_credits(self):\n            self.clear_box()\n            self.unlocked_cn = False\n            self.save_progress()', 1)
 
           with open('SdachiNeBudet.pyw', 'w', encoding='utf-8') as f:
               f.write(c)
-          "
+          EOF
 
       - name: Build EXE
         run: |
