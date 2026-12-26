@@ -1,0 +1,21 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --noconsole --name "SdachiNeBudet_Saratov" SdachiNeBudet.pyw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SdachiNeBudet_Saratov_Windows
+          path: dist/SdachiNeBudet_Saratov.exe
